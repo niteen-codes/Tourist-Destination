@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Test - Tourist Destination</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        .test-button { padding: 10px 20px; margin: 10px 5px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .test-button:hover { background: #5a67d8; }
+        .results { margin-top: 10px; padding: 10px; background: #f5f5f5; border-radius: 4px; min-height: 50px; }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <h1>Tourist Destination Booking Test</h1>
+    
+    <div class="test-section">
+        <h2>1. CSS Files Test</h2>
+        <button class="test-button" onclick="testCSS()">Test CSS Loading</button>
+        <div id="cssResults" class="results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. Booking Form Test</h2>
+        <button class="test-button" onclick="testBookingSubmission()">Test Booking Submission</button>
+        <div id="bookingResults" class="results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. Form Validation Test</h2>
+        <button class="test-button" onclick="openBookingPage()">Open Booking Page</button>
+        <div id="validationResults" class="results">Click to open the booking page and test the form validation and confirmation step manually.</div>
+    </div>
+
+    <script>
+        async function testCSS() {
+            const resultsDiv = document.getElementById('cssResults');
+            resultsDiv.innerHTML = 'Testing CSS files...';
+            
+            const cssFiles = [
+                '/tourist-destination/css/premium-style.css',
+                '/tourist-destination/css/animations.css'
+            ];
+            
+            let results = [];
+            
+            for (let cssFile of cssFiles) {
+                try {
+                    const response = await fetch(cssFile, { method: 'HEAD' });
+                    if (response.ok) {
+                        results.push(`<span class="success">✓ ${cssFile} - OK (${response.status})</span>`);
+                    } else {
+                        results.push(`<span class="error">✗ ${cssFile} - Error (${response.status})</span>`);
+                    }
+                } catch (error) {
+                    results.push(`<span class="error">✗ ${cssFile} - Network Error: ${error.message}</span>`);
+                }
+            }
+            
+            resultsDiv.innerHTML = results.join('<br>');
+        }
+        
+        async function testBookingSubmission() {
+            const resultsDiv = document.getElementById('bookingResults');
+            resultsDiv.innerHTML = 'Testing booking submission...';
+            
+            // Sample booking data
+            const bookingData = new FormData();
+            bookingData.append('firstName', 'John');
+            bookingData.append('lastName', 'Doe');
+            bookingData.append('dob', '2024-12-01');
+            bookingData.append('gender', 'Male');
+            bookingData.append('mobile', '+1234567890');
+            bookingData.append('email', 'john.doe@test.com');
+            bookingData.append('address', '123 Test Street, Test City');
+            bookingData.append('country', 'India');
+            bookingData.append('state', 'Maharashtra');
+            bookingData.append('city', 'Mumbai');
+            bookingData.append('country1', 'Australia');
+            bookingData.append('state1', 'New South Wales');
+            bookingData.append('city1', 'Sydney');
+            bookingData.append('transportationType', 'Airplane');
+            bookingData.append('accommodationType', 'Hotel');
+            
+            try {
+                const response = await fetch('/tourist-destination/booking', {
+                    method: 'POST',
+                    body: bookingData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                const responseText = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const jsonResponse = JSON.parse(responseText);
+                        if (jsonResponse.success) {
+                            resultsDiv.innerHTML = `<span class="success">✓ Booking submitted successfully! Booking ID: ${jsonResponse.bookingId}</span>`;
+                        } else {
+                            resultsDiv.innerHTML = `<span class="error">✗ Booking failed: ${jsonResponse.error || 'Unknown error'}</span>`;
+                        }
+                    } catch (e) {
+                        resultsDiv.innerHTML = `<span class="success">✓ Booking submitted (non-JSON response): ${response.status} - ${responseText.substring(0, 200)}...</span>`;
+                    }
+                } else {
+                    resultsDiv.innerHTML = `<span class="error">✗ HTTP Error ${response.status}: ${responseText.substring(0, 200)}</span>`;
+                }
+                
+            } catch (error) {
+                resultsDiv.innerHTML = `<span class="error">✗ Network Error: ${error.message}</span>`;
+            }
+        }
+        
+        function openBookingPage() {
+            window.open('/tourist-destination/Booking.jsp', '_blank');
+        }
+        
+        // Auto-run CSS test on page load
+        window.addEventListener('load', testCSS);
+    </script>
+</body>
+</html>

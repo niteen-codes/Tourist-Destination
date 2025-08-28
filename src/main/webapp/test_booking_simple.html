@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Booking Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .form-group { margin: 15px 0; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; }
+        button { padding: 12px 24px; background: #007bff; color: white; border: none; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .section { background: #f8f9fa; padding: 15px; margin: 15px 0; border-radius: 5px; }
+        h3 { margin-top: 0; color: #333; }
+    </style>
+</head>
+<body>
+    <h1>Simple Booking Form Test</h1>
+    <p>This form tests the basic booking functionality without complex multi-step navigation.</p>
+    
+    <form action="/tourist-destination/booking" method="post" onsubmit="return validateForm()">
+        <div class="section">
+            <h3>Personal Information</h3>
+            <div class="form-group">
+                <label for="firstName">First Name:</label>
+                <input type="text" id="firstName" name="firstName" value="John" required>
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name:</label>
+                <input type="text" id="lastName" name="lastName" value="Doe" required>
+            </div>
+            <div class="form-group">
+                <label for="dob">Date of Journey:</label>
+                <input type="date" id="dob" name="dob" value="2024-12-01" required>
+            </div>
+            <div class="form-group">
+                <label for="gender">Gender:</label>
+                <select id="gender" name="gender" required>
+                    <option value="Male" selected>Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mobile">Mobile Number:</label>
+                <input type="tel" id="mobile" name="mobile" value="1234567890" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" value="john.doe@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Address:</label>
+                <textarea id="address" name="address" rows="3" required>123 Main Street, New York, NY 10001</textarea>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>Source Location</h3>
+            <div class="form-group">
+                <label for="country">Country:</label>
+                <input type="text" id="country" name="country" value="USA">
+            </div>
+            <div class="form-group">
+                <label for="state">State:</label>
+                <input type="text" id="state" name="state" value="New York">
+            </div>
+            <div class="form-group">
+                <label for="city">City:</label>
+                <input type="text" id="city" name="city" value="New York">
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>Destination</h3>
+            <div class="form-group">
+                <label for="country1">Destination Country:</label>
+                <select id="country1" name="country1" required>
+                    <option value="Australia" selected>Australia</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Indonesia">Indonesia</option>
+                    <option value="China">China</option>
+                    <option value="India">India</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="state1">Destination State:</label>
+                <input type="text" id="state1" name="state1" value="New South Wales" required>
+            </div>
+            <div class="form-group">
+                <label for="city1">Destination City:</label>
+                <input type="text" id="city1" name="city1" value="Sydney" required>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>Preferences</h3>
+            <div class="form-group">
+                <label for="transportationType">Transportation:</label>
+                <select id="transportationType" name="transportationType" required>
+                    <option value="Airplane" selected>Airplane</option>
+                    <option value="Ship">Ship</option>
+                    <option value="Private Jet">Private Jet</option>
+                    <option value="Bus">Bus</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="accommodationType">Accommodation:</label>
+                <select id="accommodationType" name="accommodationType" required>
+                    <option value="Hotel" selected>Hotel</option>
+                    <option value="Villa">Villa</option>
+                    <option value="Apartment">Apartment</option>
+                    <option value="Hostel">Hostel</option>
+                </select>
+            </div>
+        </div>
+        
+        <button type="submit">Submit Booking</button>
+    </form>
+    
+    <div class="section">
+        <h3>Test Instructions</h3>
+        <p>1. Click "Submit Booking" to test the booking functionality</p>
+        <p>2. This should redirect to success.html if working correctly</p>
+        <p>3. Check the browser developer console for any JavaScript errors</p>
+        <p>4. Check the booking dashboard to see if the booking was saved</p>
+    </div>
+    
+    <script>
+        function validateForm() {
+            console.log('Form validation started');
+            const form = document.querySelector('form');
+            const formData = new FormData(form);
+            
+            console.log('Form data:');
+            for (let [key, value] of formData.entries()) {
+                console.log(key + ': ' + value);
+            }
+            
+            // Set minimum date to today
+            const dobInput = document.getElementById('dob');
+            const today = new Date().toISOString().split('T')[0];
+            dobInput.setAttribute('min', today);
+            
+            return true; // Allow form submission
+        }
+    </script>
+</body>
+</html>
