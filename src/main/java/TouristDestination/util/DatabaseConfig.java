@@ -89,10 +89,13 @@ public class DatabaseConfig {
      * Set default database properties
      */
     private void setDefaultProperties() {
-        // Check for environment variables first (Docker environment)
+        // Check for environment variables first (Docker/Production)
         String dbUrl = System.getenv("DB_URL");
         String dbUsername = System.getenv("DB_USERNAME");
         String dbPassword = System.getenv("DB_PASSWORD");
+        String dbHost = System.getenv("DB_HOST");
+        String dbPort = System.getenv("DB_PORT");
+        String dbName = System.getenv("DB_NAME");
         String appEnv = System.getenv("APP_ENV");
         
         if (dbUrl != null && dbUsername != null && dbPassword != null) {
@@ -101,6 +104,20 @@ public class DatabaseConfig {
             dbProperties.setProperty("db.username", dbUsername);
             dbProperties.setProperty("db.password", dbPassword);
             logger.info("Using environment variables for database configuration");
+        } else if (dbHost != null && dbPort != null && dbName != null && dbUsername != null && dbPassword != null) {
+            // Construct database URL from individual components (Render specific)
+            String constructedUrl = "jdbc:mysql://" + dbHost + ":" + dbPort + "/" + dbName + 
+                                  "?useSSL=false&serverTimezone=UTC&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true";
+            dbProperties.setProperty("db.url", constructedUrl);
+            dbProperties.setProperty("db.username", dbUsername);
+            dbProperties.setProperty("db.password", dbPassword);
+            logger.info("Using constructed database URL from individual components: {}", constructedUrl);
+        } else if (dbUrl != null) {
+            // Use provided DB_URL with default credentials
+            dbProperties.setProperty("db.url", dbUrl);
+            dbProperties.setProperty("db.username", dbUsername != null ? dbUsername : "root");
+            dbProperties.setProperty("db.password", dbPassword != null ? dbPassword : "root");
+            logger.info("Using provided DB_URL with default credentials: {}", dbUrl);
         } else {
             // Fallback to default configuration based on environment
             String environment = appEnv != null ? appEnv : System.getProperty("app.env", "dev");

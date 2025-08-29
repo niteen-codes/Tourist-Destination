@@ -1,12 +1,12 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
-<jsp:include page="Navigation.jsp"/>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Contact Us - TouristDestination</title>
+<link rel="stylesheet" href="css/responsive-framework.css">
 <link rel="stylesheet" href="css/premium-style.css">
 <link rel="stylesheet" href="css/animations.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,8 +25,26 @@ body {
     background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
     min-height: 100vh;
     color: #1e293b;
-    padding-top: clamp(1rem, 3vw, 2rem);
     font-size: clamp(0.9rem, 2vw, 1rem);
+    margin: 0;
+    padding: 0;
+}
+
+/* Ensure proper spacing for fixed navbar */
+.content-wrapper {
+    padding-top: 80px; /* Default navbar height */
+}
+
+@media (max-width: 768px) {
+    .content-wrapper {
+        padding-top: 70px; /* Mobile navbar height */
+    }
+}
+
+@media (max-width: 480px) {
+    .content-wrapper {
+        padding-top: 65px; /* Small mobile navbar height */
+    }
 }
 
 .contact-hero {
@@ -197,127 +215,163 @@ body {
     position: relative;
     overflow: hidden;
     box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
-    min-height: 48px; /* Touch-friendly minimum */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-.submit-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-    transition: left 0.5s ease;
-}
-
-.submit-btn:hover::before {
-    left: 100%;
+    min-height: 44px; /* Touch-friendly minimum */
 }
 
 .submit-btn:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+}
+
+.submit-btn:active {
+    transform: translateY(0);
+}
+
+.submit-btn.loading {
+    pointer-events: none;
+}
+
+.submit-btn.loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    top: 50%;
+    left: 50%;
+    margin-left: -8px;
+    margin-top: -8px;
+    border: 2px solid transparent;
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
 }
 
 .contact-info {
-    animation: slideInRight 0.8s ease-out;
-}
-
-.info-card {
     background: white;
     border-radius: clamp(16px, 3vw, 24px);
-    padding: clamp(1.5rem, 4vw, 2rem);
+    padding: clamp(2rem, 5vw, 3rem);
     box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
-    margin-bottom: clamp(1.5rem, 3vw, 2rem);
-    transition: all 0.3s ease;
+    animation: slideInRight 0.8s ease-out;
     border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.info-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
 .info-header {
-    display: flex;
-    align-items: center;
-    gap: clamp(0.8rem, 2vw, 1rem);
-    margin-bottom: clamp(0.8rem, 2vw, 1rem);
-    flex-wrap: wrap;
+    text-align: center;
+    margin-bottom: 2rem;
 }
 
-@media (max-width: 480px) {
-    .info-header {
-        flex-direction: column;
-        text-align: center;
-        gap: 0.8rem;
-    }
+.info-title {
+    font-size: clamp(1.4rem, 3vw, 1.75rem);
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: clamp(0.4rem, 1vw, 0.5rem);
+    line-height: 1.2;
+}
+
+.info-subtitle {
+    color: #64748b;
+    font-size: clamp(0.85rem, 2vw, 0.95rem);
+    line-height: 1.4;
+}
+
+.info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    background: rgba(102, 126, 234, 0.05);
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+.info-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: translateY(-2px);
 }
 
 .info-icon {
-    width: clamp(45px, 8vw, 50px);
-    height: clamp(45px, 8vw, 50px);
+    width: 50px;
+    height: 50px;
     background: linear-gradient(135deg, #667eea, #764ba2);
-    border-radius: clamp(10px, 2vw, 12px);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     color: white;
-    font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+    font-size: 1.25rem;
     flex-shrink: 0;
-    min-width: 44px; /* Touch-friendly minimum */
-    min-height: 44px;
+    margin-top: 0.25rem;
 }
 
-.info-title {
-    font-size: clamp(1.1rem, 2.5vw, 1.2rem);
+.info-content h3 {
+    font-size: 1.1rem;
     font-weight: 600;
     color: #1e293b;
-    line-height: 1.3;
+    margin-bottom: 0.25rem;
 }
 
-.info-text {
+.info-content p {
     color: #64748b;
-    line-height: 1.6;
-    font-size: clamp(0.9rem, 2vw, 1rem);
+    line-height: 1.5;
+    margin: 0;
 }
 
-.loading-overlay {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 1000;
+.info-content a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.info-content a:hover {
+    color: #5a6fd8;
+    text-decoration: underline;
+}
+
+.social-links {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
     justify-content: center;
-    align-items: center;
 }
 
-.loading-content {
-    background: white;
-    padding: 2rem;
-    border-radius: 16px;
-    text-align: center;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
-}
-
-.spinner {
+.social-link {
     width: 40px;
     height: 40px;
-    border: 4px solid #e2e8f0;
-    border-top: 4px solid #667eea;
     border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin: 0 auto 1rem;
+    background: rgba(102, 126, 234, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #667eea;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+    text-decoration: none;
 }
 
+.social-link:hover {
+    background: #667eea;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.map-container {
+    height: 250px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 2rem;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.map-container iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* Animations */
 @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -337,7 +391,7 @@ body {
 @keyframes slideInLeft {
     from {
         opacity: 0;
-        transform: translateX(-50px);
+        transform: translateX(-30px);
     }
     to {
         opacity: 1;
@@ -348,7 +402,7 @@ body {
 @keyframes slideInRight {
     from {
         opacity: 0;
-        transform: translateX(50px);
+        transform: translateX(30px);
     }
     to {
         opacity: 1;
@@ -356,365 +410,241 @@ body {
     }
 }
 
-/* Enhanced Mobile Responsiveness */
+/* Responsive Adjustments */
 @media (max-width: 768px) {
-    .container {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-        padding: 0 1rem 2rem;
-    }
-    
-    .contact-form, .info-card {
-        padding: 1.5rem;
-    }
-    
     .contact-hero {
-        padding: 3rem 1rem 2rem;
+        padding: 4rem 1rem 2rem;
     }
     
-    .form-header {
-        margin-bottom: 1.5rem;
+    .hero-title {
+        font-size: clamp(1.75rem, 5vw, 3rem);
     }
     
-    .hero-content {
-        padding: 0 1rem;
+    .container {
+        padding: 0 1rem 2rem;
+        gap: 2rem;
+    }
+    
+    .contact-form, .contact-info {
+        padding: 1.5rem;
+        border-radius: 16px;
+    }
+    
+    .social-links {
+        flex-wrap: wrap;
     }
 }
 
 @media (max-width: 480px) {
-    body {
-        padding-top: 1rem;
+    .contact-hero {
+        padding: 3rem 1rem 1.5rem;
     }
     
-    .contact-hero {
-        padding: 2.5rem 0.5rem 1.5rem;
-        margin-bottom: 1.5rem;
+    .hero-title {
+        font-size: clamp(1.5rem, 4vw, 2.5rem);
     }
     
     .container {
         padding: 0 0.5rem 1.5rem;
-        gap: 1.5rem;
-    }
-    
-    .contact-form, .info-card {
-        padding: 1.2rem;
-        border-radius: 16px;
     }
     
     .form-input, .form-textarea {
-        padding-left: 2.2rem;
-        font-size: 16px; /* Prevents zoom on iOS */
+        padding: 0.8rem 0.8rem 0.8rem 2.5rem;
     }
     
     .input-icon {
-        left: 0.7rem;
-        font-size: 1rem;
+        left: 0.8rem;
+        top: 0.8rem;
     }
-    
-    .submit-btn {
-        padding: 1rem;
-        font-size: 1rem;
-        min-height: 50px;
-    }
-    
-    .info-card:last-child {
-        margin-bottom: 0;
-    }
-}
-
-@media (max-width: 320px) {
-    .hero-title {
-        font-size: 1.8rem;
-    }
-    
-    .hero-subtitle {
-        font-size: 0.95rem;
-    }
-    
-    .contact-form, .info-card {
-        padding: 1rem;
-    }
-    
-    .form-input, .form-textarea {
-        padding: 0.8rem 0.8rem 0.8rem 2rem;
-    }
-}
-
-/* Touch and Hover Interactions */
-@media (hover: none) {
-    .info-card:hover {
-        transform: none;
-    }
-    
-    .submit-btn:hover {
-        transform: none;
-    }
-    
-    .info-card:active {
-        transform: scale(0.98);
-        transition: transform 0.1s ease;
-    }
-    
-    .submit-btn:active {
-        transform: scale(0.98);
-        transition: transform 0.1s ease;
-    }
-}
-
-/* Improved Focus States for Accessibility */
-.form-input:focus, .form-textarea:focus {
-    outline: 2px solid #667eea;
-    outline-offset: 2px;
-}
-
-.submit-btn:focus {
-    outline: 2px solid #667eea;
-    outline-offset: 2px;
-}
-
-/* Loading States */
-.submit-btn:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none !important;
-}
-
-.loading-content {
-    padding: clamp(1.5rem, 4vw, 2rem);
-    border-radius: clamp(12px, 2vw, 16px);
-    max-width: 300px;
-    margin: 0 1rem;
-}
-
-.loading-content p {
-    font-size: clamp(0.9rem, 2vw, 1rem);
-    margin: 0;
-    color: #64748b;
 }
 </style>
 </head>
 <body>
-    <!-- Hero Section -->
-    <section class="contact-hero">
-        <div class="hero-content">
-            <h1 class="hero-title">Get in Touch</h1>
-            <p class="hero-subtitle">We're here to help you plan your perfect journey. Reach out to our travel experts anytime.</p>
-        </div>
-    </section>
+    <!-- Include Navigation -->
+    <jsp:include page="Navigation.jsp" />
+    
+    <!-- Content Wrapper to ensure proper spacing -->
+    <div class="content-wrapper">
+        <!-- Hero Section -->
+        <section class="contact-hero">
+            <div class="hero-content">
+                <h1 class="hero-title">Get In Touch</h1>
+                <p class="hero-subtitle">Have questions or need assistance? Our team is here to help you plan your perfect journey.</p>
+            </div>
+        </section>
 
-    <!-- Main Content -->
-    <div class="container">
-        <!-- Contact Form -->
-        <div class="contact-form">
-            <div class="form-header">
-                <h2 class="form-title">Send us a Message</h2>
-                <p class="form-subtitle">Tell us about your travel dreams and we'll make them reality</p>
+        <!-- Contact Container -->
+        <div class="container">
+            <!-- Contact Form -->
+            <div class="contact-form">
+                <div class="form-header">
+                    <h2 class="form-title">Send Us a Message</h2>
+                    <p class="form-subtitle">Fill out the form below and we'll get back to you as soon as possible.</p>
+                </div>
+                
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label class="form-label" for="name">Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-icon"></i>
+                            <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email Address</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-icon"></i>
+                            <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email address" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="subject">Subject</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-tag input-icon"></i>
+                            <input type="text" id="subject" name="subject" class="form-input" placeholder="Enter subject" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label" for="message">Message</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-comment input-icon"></i>
+                            <textarea id="message" name="message" class="form-textarea" placeholder="Enter your message" required></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Message
+                    </button>
+                </form>
             </div>
             
-            <form id="contactForm" action="submit_contact_form.jsp" method="post">
-                <div class="form-group">
-                    <label for="name" class="form-label">Full Name</label>
-                    <div class="input-wrapper">
-                        <input type="text" id="name" name="name" class="form-input" placeholder="Enter your full name" required>
-                        <i class="fas fa-user input-icon"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="email" class="form-label">Email Address</label>
-                    <div class="input-wrapper">
-                        <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
-                        <i class="fas fa-envelope input-icon"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="message" class="form-label">Your Message</label>
-                    <div class="input-wrapper">
-                        <textarea id="message" name="message" class="form-textarea" placeholder="Tell us about your travel plans, questions, or how we can help you..." required></textarea>
-                        <i class="fas fa-comment-dots input-icon"></i>
-                    </div>
-                </div>
-
-                <button type="submit" class="submit-btn" id="submitBtn">
-                    <i class="fas fa-paper-plane"></i>
-                    <span>Send Message</span>
-                </button>
-            </form>
-        </div>
-
-        <!-- Contact Information -->
-        <div class="contact-info">
-            <div class="info-card">
+            <!-- Contact Information -->
+            <div class="contact-info">
                 <div class="info-header">
+                    <h2 class="info-title">Contact Information</h2>
+                    <p class="info-subtitle">Reach out to us through any of these channels</p>
+                </div>
+                
+                <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-map-marker-alt"></i>
                     </div>
-                    <h3 class="info-title">Visit Our Office</h3>
-                </div>
-                <p class="info-text">
-                    Travel Dreams Boulevard<br>
-                    Adventure District, Explorer City<br>
-                    PIN: 123456
-                </p>
-            </div>
-
-            <div class="info-card">
-                <div class="info-header">
-                    <div class="info-icon">
-                        <i class="fas fa-phone"></i>
+                    <div class="info-content">
+                        <h3>Our Location</h3>
+                        <p>123 Travel Street, Adventure City, AC 12345</p>
                     </div>
-                    <h3 class="info-title">Call Us</h3>
                 </div>
-                <p class="info-text">
-                    Phone: +1 (555) 123-4567<br>
-                    Toll Free: 1-800-TRAVEL<br>
-                    Available 24/7 for emergencies
-                </p>
-            </div>
-
-            <div class="info-card">
-                <div class="info-header">
+                
+                <div class="info-item">
+                    <div class="info-icon">
+                        <i class="fas fa-phone-alt"></i>
+                    </div>
+                    <div class="info-content">
+                        <h3>Phone Number</h3>
+                        <p><a href="tel:+11234567890">+1 (123) 456-7890</a></p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-envelope"></i>
                     </div>
-                    <h3 class="info-title">Email Us</h3>
+                    <div class="info-content">
+                        <h3>Email Address</h3>
+                        <p><a href="mailto:info@touristdestination.com">info@touristdestination.com</a></p>
+                    </div>
                 </div>
-                <p class="info-text">
-                    General: info@touristdestination.com<br>
-                    Support: support@touristdestination.com<br>
-                    Bookings: bookings@touristdestination.com
-                </p>
-            </div>
-
-            <div class="info-card">
-                <div class="info-header">
+                
+                <div class="info-item">
                     <div class="info-icon">
                         <i class="fas fa-clock"></i>
                     </div>
-                    <h3 class="info-title">Business Hours</h3>
+                    <div class="info-content">
+                        <h3>Working Hours</h3>
+                        <p>Monday - Friday: 9:00 AM - 6:00 PM<br>
+                        Saturday: 10:00 AM - 4:00 PM<br>
+                        Sunday: Closed</p>
+                    </div>
                 </div>
-                <p class="info-text">
-                    Monday - Friday: 9:00 AM - 8:00 PM<br>
-                    Saturday: 10:00 AM - 6:00 PM<br>
-                    Sunday: 12:00 PM - 5:00 PM
-                </p>
+                
+                <div class="social-links">
+                    <a href="#" class="social-link" title="Facebook">
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="social-link" title="Twitter">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="social-link" title="Instagram">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="social-link" title="LinkedIn">
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+                
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3024.1234567890123!2d-74.0059413!3d40.7127753!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNDDCsDQyJzQ2LjAiTiA3NMKwMDAnMjEuNCJX!5e0!3m2!1sen!2sus!4v1234567890123!5m2!1sen!2sus" allowfullscreen="" loading="lazy"></iframe>
+                </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="loading-content">
-            <div class="spinner"></div>
-            <p>Sending your message...</p>
         </div>
     </div>
 
     <script>
-        // Form submission with loading animation
-        document.getElementById('contactForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            const submitBtn = document.getElementById('submitBtn');
-            
-            // Show loading overlay
-            loadingOverlay.style.display = 'flex';
-            
-            // Disable submit button
-            submitBtn.disabled = true;
-            submitBtn.style.opacity = '0.7';
-            
-            // Simulate form processing
-            setTimeout(() => {
-                // Hide loading
-                loadingOverlay.style.display = 'none';
-                
-                // Show success message
-                alert('Thank you! Your message has been sent successfully. We\'ll get back to you soon.');
-                
-                // Reset form
-                this.reset();
-                
-                // Re-enable button
-                submitBtn.disabled = false;
-                submitBtn.style.opacity = '1';
-            }, 2000);
-        });
-
-        // Real-time form validation and micro-interactions
-        document.querySelectorAll('.form-input, .form-textarea').forEach(input => {
-            input.addEventListener('focus', function() {
-                this.parentElement.style.transform = 'translateY(-2px)';
-                this.parentElement.style.transition = 'all 0.3s ease';
-            });
-            
-            input.addEventListener('blur', function() {
-                this.parentElement.style.transform = 'translateY(0)';
-                
-                // Validation feedback
-                if (this.value.trim() !== '') {
-                    this.style.borderColor = '#22c55e';
-                    this.style.backgroundColor = 'rgba(34, 197, 94, 0.05)';
-                } else {
-                    this.style.borderColor = '#e2e8f0';
-                    this.style.backgroundColor = 'rgba(248, 250, 252, 0.8)';
-                }
-            });
-            
-            // Real-time typing feedback
-            input.addEventListener('input', function() {
-                const icon = this.nextElementSibling;
-                if (this.value.length > 0) {
-                    icon.style.color = '#667eea';
-                    icon.style.transform = 'scale(1.1)';
-                } else {
-                    icon.style.color = '#64748b';
-                    icon.style.transform = 'scale(1)';
-                }
-            });
-        });
-
-        // Email validation
-        const emailInput = document.getElementById('email');
-        emailInput.addEventListener('input', function() {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (emailRegex.test(this.value)) {
-                this.style.borderColor = '#22c55e';
-            } else if (this.value.length > 0) {
-                this.style.borderColor = '#f59e0b';
-            }
-        });
-
-        // Page load animations
         document.addEventListener('DOMContentLoaded', function() {
-            const cards = document.querySelectorAll('.info-card');
-            cards.forEach((card, index) => {
-                card.style.opacity = '0';
-                card.style.transform = 'translateY(20px)';
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', function(e) {
+                e.preventDefault();
                 
+                const submitBtn = contactForm.querySelector('.submit-btn');
+                const originalText = submitBtn.innerHTML;
+                
+                // Show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+                submitBtn.classList.add('loading');
+                submitBtn.disabled = true;
+                
+                // Get form data
+                const formData = new FormData(contactForm);
+                const data = {};
+                formData.forEach((value, key) => {
+                    data[key] = value;
+                });
+                
+                // Simulate form submission
                 setTimeout(() => {
-                    card.style.transition = 'all 0.6s ease';
-                    card.style.opacity = '1';
-                    card.style.transform = 'translateY(0)';
-                }, 200 * (index + 1));
-            });
-        });
-
-        // Hover effects for info cards
-        document.querySelectorAll('.info-card').forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                const icon = this.querySelector('.info-icon');
-                icon.style.transform = 'scale(1.1) rotate(5deg)';
-                icon.style.transition = 'all 0.3s ease';
+                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Message Sent!';
+                    submitBtn.classList.remove('loading');
+                    
+                    // Reset form after success
+                    setTimeout(() => {
+                        contactForm.reset();
+                        submitBtn.innerHTML = originalText;
+                        submitBtn.disabled = false;
+                        alert('Thank you for your message! We will get back to you soon.');
+                    }, 2000);
+                }, 2000);
             });
             
-            card.addEventListener('mouseleave', function() {
-                const icon = this.querySelector('.info-icon');
-                icon.style.transform = 'scale(1) rotate(0deg)';
+            // Add hover effects to info items
+            const infoItems = document.querySelectorAll('.info-item');
+            infoItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
             });
         });
     </script>
+
+    <!-- Include Footer -->
+    <jsp:include page="Footer.jsp" />
 </body>
 </html>

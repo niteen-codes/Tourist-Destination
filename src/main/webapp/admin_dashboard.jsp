@@ -492,5 +492,8 @@
             });
         });
     </script>
+
+    <!-- Include Footer -->
+    <jsp:include page="Footer.jsp" />
 </body>
 </html>

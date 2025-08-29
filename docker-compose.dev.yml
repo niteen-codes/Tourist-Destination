@@ -1,0 +1,61 @@
+services:
+  # MySQL Database for Development
+  mysql-dev:
+    image: mysql:8.0
+    container_name: tourist-mysql-dev
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: tourist
+    ports:
+      - "3307:3306"  # Different port to avoid conflicts
+    volumes:
+      - mysql_dev_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - tourist-dev-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Tourist Application for Development
+  tourist-app-dev:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: tourist-app-dev
+    restart: unless-stopped
+    depends_on:
+      mysql-dev:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql-dev:3306/tourist?useSSL=false&serverTimezone=UTC&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      DB_HOST: mysql-dev
+      DB_PORT: 3306
+      DB_NAME: tourist
+      APP_ENV: development
+      EMAIL_USERNAME: ${EMAIL_USERNAME:-touristdestiantion@gmail.com}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-mrkx urft clgv diwu}
+    ports:
+      - "8081:8080"  # Different port for development
+    volumes:
+      - ./logs:/usr/local/tomcat/logs
+    networks:
+      - tourist-dev-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/tourist-destination/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  mysql_dev_data:
+    driver: local
+
+networks:
+  tourist-dev-network:
+    driver: bridge

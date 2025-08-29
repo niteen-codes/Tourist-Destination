@@ -1,11 +1,12 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8"
     pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Login - TouristDestination</title>
+<link rel="stylesheet" href="css/responsive-framework.css">
 <link rel="stylesheet" href="css/premium-style.css">
 <link rel="stylesheet" href="css/animations.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -822,5 +823,8 @@ body::after {
     `;
     document.head.appendChild(style);
     </script>
+
+    <!-- Include Footer -->
+    <jsp:include page="Footer.jsp" />
 </body>
 </html>

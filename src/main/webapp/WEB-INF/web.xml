@@ -37,6 +37,8 @@
   <!-- Servlets are configured using @WebServlet annotations -->
 
   <!-- Filters -->
+  <!-- CharacterEncodingFilter temporarily disabled for troubleshooting -->
+  <!--
   <filter>
     <filter-name>CharacterEncodingFilter</filter-name>
     <filter-class>TouristDestination.filter.CharacterEncodingFilter</filter-class>
@@ -50,6 +52,7 @@
     <filter-name>CharacterEncodingFilter</filter-name>
     <url-pattern>/*</url-pattern>
   </filter-mapping>
+  -->
 
   <!-- Error Pages -->
   <error-page>

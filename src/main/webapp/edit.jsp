@@ -207,5 +207,8 @@
 </div>
 
 <script type="text/javascript" src="Edit.js"></script>
+
+    <!-- Include Footer -->
+    <jsp:include page="Footer.jsp" />
 </body>
 </html>  

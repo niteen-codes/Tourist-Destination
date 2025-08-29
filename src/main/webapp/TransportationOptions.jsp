@@ -1,12 +1,12 @@
-<%@ page language="java" contentType="text/html; charset=ISO-8859-1"
-    pageEncoding="ISO-8859-1"%>
-<jsp:include page="Navigation.jsp"/>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="ISO-8859-1">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Premium Transportation - TouristDestination</title>
+<link rel="stylesheet" href="css/responsive-framework.css">
 <link rel="stylesheet" href="css/premium-style.css">
 <link rel="stylesheet" href="css/animations.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,16 +26,33 @@ body {
   background: linear-gradient(135deg, #f0f4f8 0%, #d6e7f0 100%);
   min-height: 100vh;
   color: #1e293b;
-  padding-top: clamp(1rem, 3vw, 2rem);
   font-size: clamp(0.9rem, 2vw, 1rem);
+  margin: 0;
+  padding: 0;
 }
 
-/* Hero Section */
+/* Ensure proper spacing for fixed navbar */
+.content-wrapper {
+  padding-top: 80px; /* Default navbar height */
+}
+
+@media (max-width: 768px) {
+  .content-wrapper {
+    padding-top: 70px; /* Mobile navbar height */
+  }
+}
+
+@media (max-width: 480px) {
+  .content-wrapper {
+    padding-top: 65px; /* Small mobile navbar height */
+  }
+}
+
 .transportation-hero {
   background: linear-gradient(135deg, 
-    rgba(79, 172, 254, 0.9) 0%, 
-    rgba(0, 242, 254, 0.8) 100%),
-    url('Assets/ship1.webp') center/cover no-repeat;
+    rgba(102, 126, 234, 0.9) 0%, 
+    rgba(118, 75, 162, 0.8) 100%),
+    url('Assets/airbus.jpg') center/cover no-repeat;
   color: white;
   padding: clamp(4rem, 8vw, 6rem) clamp(1rem, 4vw, 2rem) clamp(3rem, 6vw, 4rem);
   text-align: center;
@@ -52,10 +69,10 @@ body {
   right: 0;
   bottom: 0;
   background: radial-gradient(circle at 30% 70%, 
-    rgba(79, 172, 254, 0.3) 0%, 
+    rgba(102, 126, 234, 0.3) 0%, 
     transparent 50%),
     radial-gradient(circle at 80% 20%, 
-    rgba(0, 242, 254, 0.3) 0%, 
+    rgba(240, 147, 251, 0.3) 0%, 
     transparent 50%);
   pointer-events: none;
 }
@@ -89,21 +106,21 @@ body {
   margin: 0 auto;
   padding: 0 clamp(1rem, 4vw, 2rem) clamp(2rem, 6vw, 4rem);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: clamp(1.5rem, 4vw, 2.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: clamp(2rem, 4vw, 3rem);
 }
 
 @media (max-width: 768px) {
   .container {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 2rem;
     padding: 0 1rem 2rem;
   }
 }
 
 @media (max-width: 480px) {
   .container {
-    gap: 1rem;
+    gap: 1.5rem;
     padding: 0 0.8rem 1.5rem;
   }
 }
@@ -115,9 +132,7 @@ body {
   box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
   transition: all 0.4s ease;
   position: relative;
-  cursor: pointer;
   animation: fadeInUp 0.6s ease-out;
-  border: 2px solid transparent;
 }
 
 .transport-card:nth-child(even) {
@@ -130,8 +145,7 @@ body {
 
 .transport-card:hover {
   transform: translateY(-12px) rotateY(5deg);
-  box-shadow: 0 25px 50px rgba(79, 172, 254, 0.15);
-  border-color: rgba(79, 172, 254, 0.3);
+  box-shadow: 0 25px 50px rgba(102, 126, 234, 0.15);
 }
 
 .transport-card::before {
@@ -142,7 +156,7 @@ body {
   right: 0;
   bottom: 0;
   background: linear-gradient(135deg, 
-    rgba(79, 172, 254, 0.05) 0%, 
+    rgba(102, 126, 234, 0.05) 0%, 
     transparent 50%);
   opacity: 0;
   transition: opacity 0.4s ease;
@@ -156,7 +170,7 @@ body {
 
 .card-image {
   position: relative;
-  height: 280px;
+  height: 250px;
   overflow: hidden;
 }
 
@@ -168,16 +182,16 @@ body {
 }
 
 .transport-card:hover .card-image img {
-  transform: scale(1.1) rotate(2deg);
+  transform: scale(1.1);
 }
 
 .speed-indicator {
   position: absolute;
   top: 1rem;
   left: 1rem;
-  background: rgba(79, 172, 254, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  color: white;
+  color: #667eea;
   padding: 0.5rem 1rem;
   border-radius: 20px;
   font-size: 0.875rem;
@@ -193,12 +207,14 @@ body {
   top: 1rem;
   right: 1rem;
   background: rgba(34, 197, 94, 0.95);
-  backdrop-filter: blur(10px);
   color: white;
-  padding: 0.375rem 0.75rem;
-  border-radius: 16px;
-  font-size: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
   font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   z-index: 2;
 }
 
@@ -212,222 +228,106 @@ body {
   font-size: 1.75rem;
   font-weight: 600;
   color: #1e293b;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-}
-
-.transport-icon {
-  width: 45px;
-  height: 45px;
-  background: linear-gradient(135deg, #4facfe, #00f2fe);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1.3rem;
 }
 
 .transport-description {
   color: #64748b;
   line-height: 1.6;
   margin-bottom: 1.5rem;
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
-.transport-specs {
+.transport-features {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
+  gap: 0.75rem;
   margin-bottom: 1.5rem;
-  padding: 1rem;
-  background: #f8fafc;
-  border-radius: 12px;
 }
 
-.spec-item {
+.feature {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.feature i {
+  color: #667eea;
   font-size: 0.875rem;
 }
 
-.spec-icon {
-  color: #4facfe;
-  font-size: 1rem;
+.transport-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
 }
 
-.spec-value {
+.rating-stars {
+  display: flex;
+  gap: 0.125rem;
+  color: #fbbf24;
+}
+
+.rating-value {
   font-weight: 600;
   color: #1e293b;
 }
 
-.action-section {
+.reviews-count {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.transport-price {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
   border-top: 1px solid #e2e8f0;
 }
 
-.price-info {
-  display: flex;
-  flex-direction: column;
-}
-
-.price {
-  font-size: 1.5rem;
+.price-amount {
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #4facfe;
+  color: #667eea;
 }
 
-.price-unit {
+.price-label {
   font-size: 0.875rem;
   color: #64748b;
-  font-weight: 400;
 }
 
-.select-btn {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+.book-button {
+  background: linear-gradient(135deg, #667eea, #764ba2);
   color: white;
-  padding: 0.75rem 1.5rem;
   border: none;
+  padding: 0.75rem 1.5rem;
   border-radius: 12px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s ease;
-  text-decoration: none;
-  font-size: 0.9rem;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.95rem;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  min-height: 44px; /* Touch-friendly */
 }
 
-.select-btn:hover {
+.book-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
 }
 
-.cta-section {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  padding: 4rem 2rem;
-  text-align: center;
-  color: white;
-  position: relative;
-  overflow: hidden;
-}
-
-.cta-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: radial-gradient(circle at 50% 50%, 
-    rgba(255, 255, 255, 0.1) 0%, 
-    transparent 70%);
-  pointer-events: none;
-}
-
-.cta-content {
-  position: relative;
-  z-index: 2;
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-.cta-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-}
-
-.cta-description {
-  font-size: 1.2rem;
-  opacity: 0.9;
-  margin-bottom: 2rem;
-}
-
-.cta-button {
-  background: white;
-  color: #4facfe;
-  padding: 1rem 2rem;
-  border: none;
-  border-radius: 16px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-decoration: none;
-  display: inline-block;
-}
-
-.cta-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 15px 35px rgba(255, 255, 255, 0.2);
-}
-
-/* Special Transport Cards */
-.transport-card.luxury {
-  background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
-  border: 2px solid #fed7aa;
-}
-
-.transport-card.luxury .transport-icon {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-}
-
-.transport-card.luxury .select-btn {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-}
-
-.transport-card.eco {
-  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-  border: 2px solid #bbf7d0;
-}
-
-.transport-card.eco .transport-icon {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
-}
-
-.transport-card.eco .select-btn {
-  background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-}
-
-/* Responsive Design */
-@media (max-width: 768px) {
-  .container {
-    grid-template-columns: 1fr;
-    padding: 0 1rem 2rem;
-    gap: 2rem;
-  }
-  
-  .transportation-hero {
-    padding: 4rem 1rem 3rem;
-  }
-  
-  .hero-title {
-    font-size: 2rem;
-  }
-  
-  .card-content {
-    padding: 1.5rem;
-  }
-  
-  .transport-title {
-    font-size: 1.5rem;
-  }
-  
-  .transport-specs {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-}
-
-/* Animation keyframes */
+/* Animations */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -438,267 +338,260 @@ body {
     transform: translateY(0);
   }
 }
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
 </style>
 </head>
 <body>
-  <!-- Hero Section -->
-  <section class="transportation-hero">
-    <div class="hero-content">
-      <h1 class="hero-title">Premium Transportation</h1>
-      <p class="hero-subtitle">Choose from our selection of world-class transportation options for your perfect journey</p>
-    </div>
-  </section>
+  <!-- Include Navigation -->
+  <jsp:include page="Navigation.jsp" />
+  
+  <!-- Content Wrapper to ensure proper spacing -->
+  <div class="content-wrapper">
+    <!-- Hero Section -->
+    <section class="transportation-hero">
+      <div class="hero-content">
+        <h1 class="hero-title">Premium Transportation</h1>
+        <p class="hero-subtitle">Travel in style and comfort with our selection of premium transportation options</p>
+      </div>
+    </section>
 
-  <!-- Transportation Options Grid -->
-  <div class="container">
-    <article class="transport-card eco">
-      <div class="card-image">
-        <img src="Assets/ship1.webp" alt="Luxury Cruise Ship">
-        <div class="speed-indicator">
-          <i class="fas fa-tachometer-alt"></i> 25 knots
-        </div>
-        <div class="eco-badge">
-          <i class="fas fa-leaf"></i> Eco-Friendly
-        </div>
-      </div>
-      <div class="card-content">
-        <h2 class="transport-title">
-          <div class="transport-icon">
-            <i class="fas fa-ship"></i>
+    <!-- Transportation Options -->
+    <div class="container">
+      <!-- Transport Card 1 -->
+      <div class="transport-card">
+        <div class="card-image">
+          <img src="Assets/t1.webp" alt="Luxury Flight">
+          <div class="speed-indicator">
+            <i class="fas fa-tachometer-alt"></i>
+            900 km/h
           </div>
-          Luxury Cruise Ship
-        </h2>
-        <p class="transport-description">
-          Travel across oceans and seas on luxurious cruise ships with world-class amenities, entertainment, and breathtaking ocean views.
-        </p>
-        <div class="transport-specs">
-          <div class="spec-item">
-            <i class="fas fa-clock spec-icon"></i>
-            <span class="spec-value">2-14 days</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-users spec-icon"></i>
-            <span class="spec-value">2000+ passengers</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-bed spec-icon"></i>
-            <span class="spec-value">Premium cabins</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-utensils spec-icon"></i>
-            <span class="spec-value">Multiple restaurants</span>
+          <div class="eco-badge">
+            <i class="fas fa-leaf"></i>
+            Eco-Friendly
           </div>
         </div>
-        <div class="action-section">
-          <div class="price-info">
-            <div class="price">$899 <span class="price-unit">/ person</span></div>
-          </div>
-          <a href="Login.jsp" class="select-btn">
-            <i class="fas fa-anchor"></i> Select Ship
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <article class="transport-card">
-      <div class="card-image">
-        <img src="Assets/airbus.jpg" alt="Commercial Airbus">
-        <div class="speed-indicator">
-          <i class="fas fa-plane"></i> 900 km/h
-        </div>
-      </div>
-      <div class="card-content">
-        <h2 class="transport-title">
-          <div class="transport-icon">
+        <div class="card-content">
+          <h3 class="transport-title">
             <i class="fas fa-plane"></i>
+            First Class Flight
+          </h3>
+          <p class="transport-description">
+            Experience luxury travel with our premium first class flights. 
+            Enjoy spacious seating, gourmet dining, and personalized service.
+          </p>
+          <div class="transport-features">
+            <div class="feature">
+              <i class="fas fa-wifi"></i>
+              WiFi
+            </div>
+            <div class="feature">
+              <i class="fas fa-utensils"></i>
+              Gourmet Meals
+            </div>
+            <div class="feature">
+              <i class="fas fa-tv"></i>
+              Entertainment
+            </div>
+            <div class="feature">
+              <i class="fas fa-bed"></i>
+              Sleeper Seats
+            </div>
           </div>
-          Commercial Airbus
-        </h2>
-        <p class="transport-description">
-          Fly with comfort and convenience on modern commercial Airbus aircraft featuring advanced technology and superior passenger comfort.
-        </p>
-        <div class="transport-specs">
-          <div class="spec-item">
-            <i class="fas fa-clock spec-icon"></i>
-            <span class="spec-value">2-16 hours</span>
+          <div class="transport-rating">
+            <div class="rating-stars">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star-half-alt"></i>
+            </div>
+            <span class="rating-value">4.7</span>
+            <span class="reviews-count">(289 reviews)</span>
           </div>
-          <div class="spec-item">
-            <i class="fas fa-users spec-icon"></i>
-            <span class="spec-value">150-400 passengers</span>
+          <div class="transport-price">
+            <div>
+              <div class="price-amount">$1,299</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="book-button">
+              <i class="fas fa-calendar-check"></i>
+              Book Now
+            </button>
           </div>
-          <div class="spec-item">
-            <i class="fas fa-wifi spec-icon"></i>
-            <span class="spec-value">In-flight WiFi</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-tv spec-icon"></i>
-            <span class="spec-value">Entertainment</span>
-          </div>
-        </div>
-        <div class="action-section">
-          <div class="price-info">
-            <div class="price">$299 <span class="price-unit">/ person</span></div>
-          </div>
-          <a href="Login.jsp" class="select-btn">
-            <i class="fas fa-plane-departure"></i> Book Flight
-          </a>
         </div>
       </div>
-    </article>
 
-    <article class="transport-card eco">
-      <div class="card-image">
-        <img src="Assets/bus.jpg" alt="Luxury Coach Bus">
-        <div class="speed-indicator">
-          <i class="fas fa-bus"></i> 80 km/h
+      <!-- Transport Card 2 -->
+      <div class="transport-card">
+        <div class="card-image">
+          <img src="Assets/ship1.webp" alt="Luxury Cruise">
+          <div class="speed-indicator">
+            <i class="fas fa-tachometer-alt"></i>
+            45 km/h
+          </div>
+          <div class="eco-badge">
+            <i class="fas fa-leaf"></i>
+            Eco-Friendly
+          </div>
         </div>
-        <div class="eco-badge">
-          <i class="fas fa-leaf"></i> Low Emission
+        <div class="card-content">
+          <h3 class="transport-title">
+            <i class="fas fa-ship"></i>
+            Luxury Cruise
+          </h3>
+          <p class="transport-description">
+            Sail in ultimate luxury with our premium cruise ships. 
+            Enjoy world-class amenities, entertainment, and breathtaking ocean views.
+          </p>
+          <div class="transport-features">
+            <div class="feature">
+              <i class="fas fa-swimming-pool"></i>
+              Pool
+            </div>
+            <div class="feature">
+              <i class="fas fa-spa"></i>
+              Spa
+            </div>
+            <div class="feature">
+              <i class="fas fa-utensils"></i>
+              Restaurants
+            </div>
+            <div class="feature">
+              <i class="fas fa-theater-masks"></i>
+              Entertainment
+            </div>
+          </div>
+          <div class="transport-rating">
+            <div class="rating-stars">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="far fa-star"></i>
+            </div>
+            <span class="rating-value">4.5</span>
+            <span class="reviews-count">(243 reviews)</span>
+          </div>
+          <div class="transport-price">
+            <div>
+              <div class="price-amount">$899</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="book-button">
+              <i class="fas fa-calendar-check"></i>
+              Book Now
+            </button>
+          </div>
         </div>
       </div>
-      <div class="card-content">
-        <h2 class="transport-title">
-          <div class="transport-icon">
+
+      <!-- Transport Card 3 -->
+      <div class="transport-card">
+        <div class="card-image">
+          <img src="Assets/bus.jpg" alt="Premium Bus">
+          <div class="speed-indicator">
+            <i class="fas fa-tachometer-alt"></i>
+            120 km/h
+          </div>
+        </div>
+        <div class="card-content">
+          <h3 class="transport-title">
             <i class="fas fa-bus"></i>
+            Premium Coach
+          </h3>
+          <p class="transport-description">
+            Travel in comfort with our premium coaches featuring 
+            reclining seats, air conditioning, and onboard entertainment.
+          </p>
+          <div class="transport-features">
+            <div class="feature">
+              <i class="fas fa-wifi"></i>
+              WiFi
+            </div>
+            <div class="feature">
+              <i class="fas fa-tv"></i>
+              Entertainment
+            </div>
+            <div class="feature">
+              <i class="fas fa-utensils"></i>
+              Snacks
+            </div>
+            <div class="feature">
+              <i class="fas fa-plug"></i>
+              Power Outlets
+            </div>
           </div>
-          Luxury Coach Bus
-        </h2>
-        <p class="transport-description">
-          Experience comfortable ground transportation with panoramic views, reclining seats, and onboard amenities for scenic routes.
-        </p>
-        <div class="transport-specs">
-          <div class="spec-item">
-            <i class="fas fa-clock spec-icon"></i>
-            <span class="spec-value">4-12 hours</span>
+          <div class="transport-rating">
+            <div class="rating-stars">
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+              <i class="fas fa-star"></i>
+            </div>
+            <span class="rating-value">4.8</span>
+            <span class="reviews-count">(198 reviews)</span>
           </div>
-          <div class="spec-item">
-            <i class="fas fa-users spec-icon"></i>
-            <span class="spec-value">40-60 passengers</span>
+          <div class="transport-price">
+            <div>
+              <div class="price-amount">$149</div>
+              <div class="price-label">per person</div>
+            </div>
+            <button class="book-button">
+              <i class="fas fa-calendar-check"></i>
+              Book Now
+            </button>
           </div>
-          <div class="spec-item">
-            <i class="fas fa-couch spec-icon"></i>
-            <span class="spec-value">Reclining seats</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-mountain spec-icon"></i>
-            <span class="spec-value">Scenic routes</span>
-          </div>
-        </div>
-        <div class="action-section">
-          <div class="price-info">
-            <div class="price">$89 <span class="price-unit">/ person</span></div>
-          </div>
-          <a href="Login.jsp" class="select-btn">
-            <i class="fas fa-route"></i> Select Route
-          </a>
         </div>
       </div>
-    </article>
-
-    <article class="transport-card luxury">
-      <div class="card-image">
-        <img src="Assets/jet.jpg" alt="Private Jet">
-        <div class="speed-indicator">
-          <i class="fas fa-rocket"></i> 950 km/h
-        </div>
-      </div>
-      <div class="card-content">
-        <h2 class="transport-title">
-          <div class="transport-icon">
-            <i class="fas fa-paper-plane"></i>
-          </div>
-          Private Jet
-        </h2>
-        <p class="transport-description">
-          Enjoy ultimate luxury and privacy with personalized travel on private jets featuring premium amenities and flexible scheduling.
-        </p>
-        <div class="transport-specs">
-          <div class="spec-item">
-            <i class="fas fa-clock spec-icon"></i>
-            <span class="spec-value">Flexible timing</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-users spec-icon"></i>
-            <span class="spec-value">4-12 passengers</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-crown spec-icon"></i>
-            <span class="spec-value">VIP service</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-user-tie spec-icon"></i>
-            <span class="spec-value">Personal crew</span>
-          </div>
-        </div>
-        <div class="action-section">
-          <div class="price-info">
-            <div class="price">$4,999 <span class="price-unit">/ hour</span></div>
-          </div>
-          <a href="Login.jsp" class="select-btn">
-            <i class="fas fa-gem"></i> Charter Now
-          </a>
-        </div>
-      </div>
-    </article>
-
-    <article class="transport-card">
-      <div class="card-image">
-        <img src="Assets/special.jpg" alt="Custom Transportation">
-        <div class="speed-indicator">
-          <i class="fas fa-magic"></i> Custom
-        </div>
-      </div>
-      <div class="card-content">
-        <h2 class="transport-title">
-          <div class="transport-icon">
-            <i class="fas fa-star-of-life"></i>
-          </div>
-          Special Transportation
-        </h2>
-        <p class="transport-description">
-          Unique and extraordinary transportation options tailored to your specific needs. Contact us for personalized arrangements.
-        </p>
-        <div class="transport-specs">
-          <div class="spec-item">
-            <i class="fas fa-phone spec-icon"></i>
-            <span class="spec-value">Personal consultation</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-cog spec-icon"></i>
-            <span class="spec-value">Fully customizable</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-headset spec-icon"></i>
-            <span class="spec-value">24/7 support</span>
-          </div>
-          <div class="spec-item">
-            <i class="fas fa-globe spec-icon"></i>
-            <span class="spec-value">Worldwide</span>
-          </div>
-        </div>
-        <div class="action-section">
-          <div class="price-info">
-            <div class="price">Contact <span class="price-unit">for quote</span></div>
-          </div>
-          <a href="Login.jsp" class="select-btn">
-            <i class="fas fa-phone"></i> Contact Us
-          </a>
-        </div>
-      </div>
-    </article>
+    </div>
   </div>
 
-  <!-- Call to Action Section -->
-  <section class="cta-section">
-    <div class="cta-content">
-      <h2 class="cta-title">Ready to Travel in Style?</h2>
-      <p class="cta-description">
-        Select your preferred transportation method and begin your extraordinary journey today.
-      </p>
-      <a href="Login.jsp" class="cta-button">
-        <i class="fas fa-compass"></i> Start Your Journey
-      </a>
-    </div>
-  </section>
+  <!-- Include Footer -->
+  <jsp:include page="Footer.jsp" />
+
+  <script>
+    // Add hover effects to cards
+    document.addEventListener('DOMContentLoaded', function() {
+      const cards = document.querySelectorAll('.transport-card');
+      
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+          this.style.transform = 'translateY(-12px) rotateY(5deg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+          this.style.transform = 'translateY(0) rotateY(0)';
+        });
+      });
+      
+      // Add click events to book buttons
+      const bookButtons = document.querySelectorAll('.book-button');
+      bookButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          // Add loading state
+          const originalText = this.innerHTML;
+          this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+          this.disabled = true;
+          
+          // Simulate booking process
+          setTimeout(() => {
+            this.innerHTML = originalText;
+            this.disabled = false;
+            alert('Booking request sent! You will be redirected to the booking page.');
+            window.location.href = 'Booking.jsp';
+          }, 1500);
+        });
+      });
+    });
+  </script>
 </body>
 </html>

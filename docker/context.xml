@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+    <!-- Default set of monitored resources. If a file is changed, the    -->
+    <!-- web application will be reloaded.                               -->
+    <WatchedResource>WEB-INF/web.xml</WatchedResource>
+    <WatchedResource>WEB-INF/tomcat-web.xml</WatchedResource>
+    <WatchedResource>${catalina.base}/conf/web.xml</WatchedResource>
+
+    <!-- Disable session persistence across Tomcat restarts -->
+    <Manager pathname="" />
+    
+    <!-- Production database connection pool -->
+    <Resource name="jdbc/TouristDB" 
+              auth="Container"
+              type="javax.sql.DataSource"
+              maxTotal="20" 
+              maxIdle="10"
+              maxWaitMillis="10000"
+              username="${DB_USERNAME}"
+              password="${DB_PASSWORD}"
+              driverClassName="com.mysql.cj.jdbc.Driver"
+              url="${DB_URL}"
+              validationQuery="SELECT 1"
+              testOnBorrow="true"
+              testWhileIdle="true"
+              timeBetweenEvictionRunsMillis="30000"
+              minEvictableIdleTimeMillis="60000" />
+</Context>

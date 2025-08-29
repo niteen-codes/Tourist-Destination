@@ -1,16 +1,12 @@
 package TouristDestination.filter;
 
 import jakarta.servlet.*;
-import jakarta.servlet.annotation.WebFilter;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
  * Character Encoding Filter
- * Ensures all requests and responses use UTF-8 encoding
+ * Ensures UTF-8 encoding for all requests and responses
  */
-@WebFilter("/*")
 public class CharacterEncodingFilter implements Filter {
     
     private String encoding = "UTF-8";
@@ -19,7 +15,7 @@ public class CharacterEncodingFilter implements Filter {
     public void init(FilterConfig filterConfig) throws ServletException {
         String encodingParam = filterConfig.getInitParameter("encoding");
         if (encodingParam != null && !encodingParam.trim().isEmpty()) {
-            this.encoding = encodingParam;
+            encoding = encodingParam;
         }
     }
     
@@ -28,16 +24,13 @@ public class CharacterEncodingFilter implements Filter {
             throws IOException, ServletException {
         
         // Set request encoding
-        request.setCharacterEncoding(encoding);
-        
-        // Set response encoding and content type
-        response.setCharacterEncoding(encoding);
-        if (response instanceof HttpServletResponse) {
-            HttpServletResponse httpResponse = (HttpServletResponse) response;
-            httpResponse.setHeader("Content-Type", "text/html; charset=" + encoding);
+        if (request.getCharacterEncoding() == null) {
+            request.setCharacterEncoding(encoding);
         }
         
-        // Continue with the filter chain
+        // Set response encoding
+        response.setCharacterEncoding(encoding);
+        
         chain.doFilter(request, response);
     }
     

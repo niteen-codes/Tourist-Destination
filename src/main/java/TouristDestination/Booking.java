@@ -18,6 +18,7 @@ import jakarta.mail.*;
 import jakarta.mail.internet.*;
 
 import TouristDestination.util.DatabaseConfig;
+import TouristDestination.util.EmailConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,16 +59,31 @@ public class Booking extends HttpServlet {
             // Process the booking
             long bookingId = processBooking(bookingData);
             
-            // Try to send email notification (non-blocking - don't fail booking if email fails)
-            try {
-                System.out.println("Attempting to send email notification for booking ID: " + bookingId);
-                // sendEmailNotification(bookingData, bookingId); // Temporarily disabled
-                System.out.println("Email notification would be sent to: " + bookingData.email);
-            } catch (Exception emailError) {
-                // Log email error but don't fail the booking
-                System.err.println("Email notification failed but booking was successful. ID: " + bookingId + ". Error: " + emailError.getMessage());
-                logger.error("Email notification failed for booking ID {}: {}", bookingId, emailError.getMessage());
-            }
+            // Send email notification asynchronously (non-blocking)
+            final BookingData finalBookingData = bookingData;
+            final long finalBookingId = bookingId;
+            final ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+            
+            // Create a separate thread for email sending to avoid blocking the HTTP response
+            Thread emailThread = new Thread(() -> {
+                // Set the context class loader to ensure proper class loading
+                Thread.currentThread().setContextClassLoader(contextClassLoader);
+                try {
+                    System.out.println("Attempting to send email notification for booking ID: " + finalBookingId);
+                    sendEmailNotification(finalBookingData, finalBookingId);
+                    System.out.println("Email notification sent successfully to: " + finalBookingData.email);
+                } catch (Exception emailError) {
+                    // Log email error but don't fail the booking
+                    System.err.println("Email notification failed but booking was successful. ID: " + finalBookingId + ". Error: " + emailError.getMessage());
+                    logger.error("Email notification failed for booking ID {}: {}", finalBookingId, emailError.getMessage());
+                }
+            });
+            
+            // Start the email thread and let it run in background
+            emailThread.setDaemon(true); // Make it a daemon thread so it doesn't prevent JVM shutdown
+            emailThread.start();
+            
+            System.out.println("Email notification queued for background processing for booking ID: " + bookingId);
             
             logger.info("Booking created successfully with ID: {} for user: {}", bookingId, bookingData.email);
             System.out.println("Booking created successfully with ID: " + bookingId + " for user: " + bookingData.email);
@@ -305,43 +321,22 @@ public class Booking extends HttpServlet {
      */
     private void sendEmailNotification(BookingData data, long bookingId) {
         try {
-            // Email configuration
-            Properties props = new Properties();
-            props.put("mail.smtp.auth", "true");
-            props.put("mail.smtp.starttls.enable", "true");
-            props.put("mail.smtp.host", "smtp.gmail.com");
-            props.put("mail.smtp.port", "587");
-            props.put("mail.smtp.ssl.trust", "smtp.gmail.com");
-            
-            // Email credentials (in production, these should be from environment variables)
-            // Note: For Gmail, you need to use App Password, not regular password
-            final String username = System.getenv("SMTP_USERNAME");
-            final String password = System.getenv("SMTP_PASSWORD");
-            
-            // Use fallback credentials if environment variables are not set
-            final String emailUsername = username != null ? username : "touristdestination2024@gmail.com";
-            final String emailPassword = password != null ? password : "tourist_destination_2024";
-            
             System.out.println("Attempting to send email notification to: " + data.email);
             
-            Session session = Session.getInstance(props, new Authenticator() {
-                protected PasswordAuthentication getPasswordAuthentication() {
-                    return new PasswordAuthentication(emailUsername, emailPassword);
-                }
-            });
+            // Create destination string
+            String destination = data.destCity + ", " + data.destState + ", " + data.destCountry;
             
-            // Create message
-            Message message = new MimeMessage(session);
-            message.setFrom(new InternetAddress(emailUsername));
-            message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(data.email));
-            message.setSubject("Booking Confirmation - TouristDestination");
-            
-            // Create email content
-            String emailContent = createEmailContent(data, bookingId);
-            message.setContent(emailContent, "text/html; charset=utf-8");
-            
-            // Send message
-            Transport.send(message);
+            // Send email using EmailConfig utility with timeout handling
+            EmailConfig.sendBookingConfirmation(
+                data.email, 
+                bookingId, 
+                data.firstName, 
+                data.lastName, 
+                data.dob, 
+                destination, 
+                data.transport, 
+                data.accommodation
+            );
             
             // Log successful notification
             logNotification(bookingId, "email", data.email, "sent", null);
@@ -354,72 +349,19 @@ public class Booking extends HttpServlet {
             logNotification(bookingId, "email", data.email, "failed", errorMsg);
             logger.error("Failed to send email notification to {} for booking ID {}: {}", data.email, bookingId, e.getMessage());
             System.err.println("Failed to send email notification to " + data.email + ": " + e.getMessage());
+            e.printStackTrace(); // Print stack trace for debugging
             // Don't throw the exception - let booking succeed even if email fails
         } catch (Exception e) {
             String errorMsg = "General Exception: " + e.getMessage();
             logNotification(bookingId, "email", data.email, "failed", errorMsg);
             logger.error("Unexpected error sending email notification: {}", e.getMessage(), e);
             System.err.println("Unexpected error sending email notification: " + e.getMessage());
+            e.printStackTrace(); // Print stack trace for debugging
             // Don't throw the exception - let booking succeed even if email fails
         }
     }
     
-    /**
-     * Create HTML email content for booking confirmation
-     */
-    private String createEmailContent(BookingData data, long bookingId) {
-        StringBuilder content = new StringBuilder();
-        content.append("<!DOCTYPE html>");
-        content.append("<html><head><meta charset='UTF-8'><title>Booking Confirmation</title>");
-        content.append("<style>");
-        content.append("body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }");
-        content.append(".header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }");
-        content.append(".content { background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; }");
-        content.append(".booking-details { background: white; padding: 20px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }");
-        content.append(".detail-row { margin: 10px 0; }");
-        content.append(".label { font-weight: bold; color: #667eea; }");
-        content.append(".footer { text-align: center; margin-top: 30px; padding: 20px; color: #666; }");
-        content.append("</style></head><body>");
-        
-        content.append("<div class='header'>");
-        content.append("<h1>🎉 Booking Confirmed!</h1>");
-        content.append("<p>Thank you for choosing TouristDestination</p>");
-        content.append("</div>");
-        
-        content.append("<div class='content'>");
-        content.append("<p>Dear ").append(data.firstName).append(" ").append(data.lastName).append(",</p>");
-        content.append("<p>We're excited to confirm your booking! Here are your booking details:</p>");
-        
-        content.append("<div class='booking-details'>");
-        content.append("<h3>Booking Information</h3>");
-        content.append("<div class='detail-row'><span class='label'>Booking ID:</span> ").append(bookingId).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Name:</span> ").append(data.firstName).append(" ").append(data.lastName).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Email:</span> ").append(data.email).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Mobile:</span> ").append(data.mobile).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Travel Date:</span> ").append(data.dob).append("</div>");
-        content.append("</div>");
-        
-        content.append("<div class='booking-details'>");
-        content.append("<h3>Travel Details</h3>");
-        content.append("<div class='detail-row'><span class='label'>From:</span> ").append(data.srcCity).append(", ").append(data.srcState).append(", ").append(data.srcCountry).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>To:</span> ").append(data.destCity).append(", ").append(data.destState).append(", ").append(data.destCountry).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Transportation:</span> ").append(data.transport).append("</div>");
-        content.append("<div class='detail-row'><span class='label'>Accommodation:</span> ").append(data.accommodation).append("</div>");
-        content.append("</div>");
-        
-        content.append("<p>We'll be in touch with more details about your trip soon. If you have any questions, please don't hesitate to contact us.</p>");
-        content.append("<p>Safe travels!</p>");
-        content.append("<p><strong>The TouristDestination Team</strong></p>");
-        content.append("</div>");
-        
-        content.append("<div class='footer'>");
-        content.append("<p>&copy; 2024 TouristDestination. All rights reserved.</p>");
-        content.append("<p>Visit us at <a href='http://localhost:8080/tourist-destination'>TouristDestination</a></p>");
-        content.append("</div>");
-        
-        content.append("</body></html>");
-        return content.toString();
-    }
+
     
     /**
      * Log notification attempts to database

@@ -1,8 +1,9 @@
 services:
-  # MySQL Database Service
+  # MySQL Database
   mysql:
     image: mysql:8.0
-    container_name: tourist_mysql
+    container_name: tourist-mysql
+    restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: tourist
@@ -14,30 +15,67 @@ services:
       - mysql_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d
     networks:
-      - tourist_network
-    command: --default-authentication-plugin=mysql_native_password
+      - tourist-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
 
-  # Tourist Application Service
+  # Tourist Application
   tourist-app:
     build: .
-    container_name: tourist_app
+    container_name: tourist-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
     environment:
       DB_URL: jdbc:mysql://mysql:3306/tourist?useSSL=false&serverTimezone=UTC&autoReconnect=true&useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true
       DB_USERNAME: tourist_user
       DB_PASSWORD: tourist_pass
-      APP_ENV: prod
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: tourist
+      APP_ENV: production
+      EMAIL_USERNAME: ${EMAIL_USERNAME:-touristdestiantion@gmail.com}
+      EMAIL_PASSWORD: ${EMAIL_PASSWORD:-mrkx urft clgv diwu}
     ports:
       - "8080:8080"
-    depends_on:
-      - mysql
-    networks:
-      - tourist_network
     volumes:
+      - ./logs:/usr/local/tomcat/logs
       - ./uploads:/usr/local/tomcat/webapps/tourist-destination/uploads
+    networks:
+      - tourist-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/tourist-destination/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # Nginx Reverse Proxy (Optional - for production)
+  nginx:
+    image: nginx:alpine
+    container_name: tourist-nginx
+    restart: unless-stopped
+    depends_on:
+      - tourist-app
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/logs:/var/log/nginx
+    networks:
+      - tourist-network
+    profiles:
+      - production
 
 volumes:
   mysql_data:
+    driver: local
 
 networks:
-  tourist_network:
+  tourist-network:
     driver: bridge

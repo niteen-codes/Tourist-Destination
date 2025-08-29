@@ -1,87 +1,52 @@
-# Simplified Docker build for Tourist Destination Application
-FROM tomcat:10.1-jdk11-openjdk
+# Multi-stage build for Tourist Destination Application
+FROM maven:3.9.5-eclipse-temurin-17 AS build
 
-# Remove default Tomcat applications
+# Set working directory
+WORKDIR /app
+
+# Copy Maven files first for better caching
+COPY pom.xml .
+
+# Download dependencies (this layer will be cached if pom.xml doesn't change)
+RUN mvn dependency:go-offline -B
+
+# Copy source code
+COPY src ./src
+
+# Build the application
+RUN mvn clean package -DskipTests -B
+
+# Production stage
+FROM tomcat:10.1-jdk17-openjdk
+
+# Remove default webapps
 RUN rm -rf /usr/local/tomcat/webapps/*
 
-# Create application directory structure
-RUN mkdir -p /usr/local/tomcat/webapps/tourist-destination/WEB-INF/classes
-RUN mkdir -p /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib
-RUN mkdir -p /tmp/compile
+# Copy configuration files
+COPY docker/server.xml /usr/local/tomcat/conf/server.xml
+COPY docker/context.xml /usr/local/tomcat/conf/context.xml
+# Note: Not copying web.xml to preserve default JSP servlet configuration
 
-# Copy application files
-COPY src/main/webapp/ /usr/local/tomcat/webapps/tourist-destination/
-COPY src/main/java/ /tmp/compile/src/
-COPY src/main/resources/ /tmp/compile/resources/
-
-# Download essential dependencies for compilation
-RUN curl -f -L https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.32/mysql-connector-java-8.0.32.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/mysql-connector-java-8.0.32.jar || \
-    curl -f -L https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.32/mysql-connector-j-8.0.32.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/mysql-connector-j-8.0.32.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/org/apache/commons/commons-dbcp2/2.9.0/commons-dbcp2-2.9.0.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/commons-dbcp2-2.9.0.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/org/apache/commons/commons-pool2/2.11.1/commons-pool2-2.11.1.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/commons-pool2-2.11.1.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/slf4j-api-2.0.7.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/ch/qos/logback/logback-classic/1.4.7/logback-classic-1.4.7.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/logback-classic-1.4.7.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/ch/qos/logback/logback-core/1.4.7/logback-core-1.4.7.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/logback-core-1.4.7.jar
-
-# Download Jakarta Mail API for email functionality
-RUN curl -f -L https://repo1.maven.org/maven2/jakarta/mail/jakarta.mail-api/2.0.1/jakarta.mail-api-2.0.1.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/jakarta.mail-api-2.0.1.jar
-
-RUN curl -f -L https://repo1.maven.org/maven2/com/sun/mail/jakarta.mail/2.0.1/jakarta.mail-2.0.1.jar \
-    -o /usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/jakarta.mail-2.0.1.jar
-
-# Compile Java source files in correct order (utilities first, then servlets)
-WORKDIR /tmp/compile
-
-# First compile utility classes
-RUN javac -cp "/usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/*:/usr/local/tomcat/lib/*" \
-    -d /usr/local/tomcat/webapps/tourist-destination/WEB-INF/classes/ \
-    src/TouristDestination/util/*.java src/TouristDestination/filter/*.java
-
-# Then compile all other classes
-RUN javac -cp "/usr/local/tomcat/webapps/tourist-destination/WEB-INF/lib/*:/usr/local/tomcat/lib/*:/usr/local/tomcat/webapps/tourist-destination/WEB-INF/classes/" \
-    -d /usr/local/tomcat/webapps/tourist-destination/WEB-INF/classes/ \
-    src/TouristDestination/*.java || echo "Some classes failed to compile but continuing..."
-
-# Copy resources
-RUN cp -r /tmp/compile/resources/* /usr/local/tomcat/webapps/tourist-destination/WEB-INF/classes/ 2>/dev/null || true
-
-# Create directories for uploads and logs
-RUN mkdir -p /usr/local/tomcat/webapps/tourist-destination/uploads
-RUN mkdir -p /usr/local/tomcat/logs
+# Copy the built WAR file
+COPY --from=build /app/target/tourist-destination.war /usr/local/tomcat/webapps/tourist-destination.war
 
 # Copy health check script
 COPY docker/healthcheck.sh /usr/local/bin/healthcheck.sh
 RUN chmod +x /usr/local/bin/healthcheck.sh
 
-# Set proper permissions
-RUN chmod -R 755 /usr/local/tomcat/webapps/tourist-destination/
-
-# Clean up
-RUN rm -rf /tmp/compile
+# Create logs directory
+RUN mkdir -p /usr/local/tomcat/logs
 
 # Set environment variables
-ENV CATALINA_OPTS="-Xmx512m -Xms256m"
-ENV JAVA_OPTS="-Djava.awt.headless=true -Dfile.encoding=UTF-8"
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD /usr/local/bin/healthcheck.sh
+ENV CATALINA_OPTS="-Xmx1024m -Xms512m -server"
+ENV JAVA_OPTS="-Djava.security.egd=file:/dev/./urandom"
 
 # Expose port
 EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD /usr/local/bin/healthcheck.sh
 
 # Start Tomcat
 CMD ["catalina.sh", "run"]

@@ -6,19 +6,7 @@
                     java.sql.Connection,
                     java.sql.DriverManager,
                     java.sql.PreparedStatement,
-                    java.util.Properties,
-                    jakarta.mail.Message,
-                    jakarta.mail.MessagingException,
-                    jakarta.mail.PasswordAuthentication,
-                    jakarta.mail.Session,
-                    jakarta.mail.Transport,
-                    jakarta.mail.internet.InternetAddress,
-                    jakarta.mail.internet.MimeMessage,
-                    jakarta.servlet.ServletException,
-                    jakarta.servlet.annotation.WebServlet,
-                    jakarta.servlet.http.HttpServlet,
-                    jakarta.servlet.http.HttpServletRequest,
-                    jakarta.servlet.http.HttpServletResponse" %>
+                    TouristDestination.util.EmailConfig" %>
 
 <%
 
@@ -66,8 +54,23 @@ String recipientEmail = request.getParameter("email");
         int rowsUpdated = pstmt.executeUpdate();
         con.close();
         
-        // Skip email notification for now to test basic functionality
-        // sendEmailNotification(recipientEmail,(long)bookingid, fname, lname, doj, gender, mobile, email, address, srcCountry,srcState,srcCity, destination, transport, accomodation);
+        // Send email notification for booking update using EmailConfig utility
+        try {
+            // Import EmailConfig at the top of the file
+            TouristDestination.util.EmailConfig.sendBookingUpdate(
+                recipientEmail, 
+                (long)bookingid, 
+                fname, 
+                lname, 
+                doj, 
+                destination, 
+                transport, 
+                accomodation
+            );
+            System.out.println("Booking update email sent successfully to: " + recipientEmail);
+        } catch (Exception emailError) {
+            System.err.println("Email notification failed for booking update. ID: " + bookingid + ". Error: " + emailError.getMessage());
+        }
         
         response.sendRedirect("index.jsp?success=true");
     } catch (Exception e) {
@@ -93,68 +96,4 @@ String recipientEmail = request.getParameter("email");
     
 %>
 
-<%!
-private void sendEmailNotification(String recipientEmail,long bookingid, String fname, String lname, String dob, String gender, String mobile, String email, String address, String srcCountry, String srcState,String srcCity, String destination, String transport, String accommodation) throws MessagingException {
-    String host = "smtp.gmail.com";
-    String username = "touristdestiantion@gmail.com"; 
-    String password = "mrkx urft clgv diwu"; 
-    
-    String body = "<html><head><style>"
-            + "body {font-family: Arial, sans-serif; background-color: #f2f2f2;}"
-            + ".card {background-color: #f0f8ff; border: 2px solid #ccc; border-radius: 10px; padding: 20px; width: 400px; margin: 0 auto;}"
-            + ".header {text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 20px; color: #333;}"
-            + ".detail {font-size: 16px; margin-bottom: 10px; color: #555;}"
-            + ".footer {font-size: 14px; text-align: center; margin-top: 20px; color: #777;}"
-            + ".icon {margin-right: 5px;}"
-            + "</style>"
-            + "</head><body>";
 
-body += "<div class='card'>";
-body += "<div class='header'>Booking Updation Confirmation</div>";
-body += "<p class='detail'><b>Booking ID:</b> " + bookingid + "</p>";
-body += "<p class='detail'><b>Name:</b> " + fname + " " + lname + "</p>";
-body += "<p class='detail'><b>Date of Journey:</b> " + dob + "</p>";
-body += "<p class='detail'><b>Gender:</b> " + gender + "</p>";
-body += "<p class='detail'><b>Mobile Number:</b> " + mobile + "</p>";
-body += "<p class='detail'><b>Email:</b> " + email + "</p>";
-body += "<p class='detail'><b>Address:</b> " + address + "</p>";
-body += "<p class='detail'><b>Source:</b> " + srcCountry + "</p>";
-body += "<p class='detail'><b>Destination:</b> " + destination + "</p>";
-body += "<p class='detail'><b>Transportation Type:</b> " + transport + "</p>";
-body += "<p class='detail'><b>Accommodation Type:</b> " + accommodation + "</p>"; 
-body += "<div class='footer'><p>Thank you for booking with us.</p>";
-body += "<p>Best regards,<br/>Tourist Destination</p></div>";
-body += "</div></body></html>";
-
-
-
-
-
-    Properties props = new Properties();
-    props.put("mail.smtp.auth", "true");
-    props.put("mail.smtp.starttls.enable", "true");
-    props.put("mail.smtp.host", host);
-    props.put("mail.smtp.port", "587");
-
-    Session session = Session.getInstance(props, new javax.mail.Authenticator() {
-        protected PasswordAuthentication getPasswordAuthentication() {
-            return new PasswordAuthentication(username, password);
-        }
-    });
-
-    Message message = new MimeMessage(session);
-    message.setFrom(new InternetAddress(username));
-    message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(recipientEmail));
-    message.setSubject("Ticket Booking Updation Confirmation");
-    
-    message.setContent(body, "text/html");
-
-   
-
-
-    
-    // Enable debug for troubleshooting email issues
-    // session.setDebug(true);
-    Transport.send(message);
-}
-%>

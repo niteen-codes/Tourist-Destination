@@ -3,11 +3,12 @@
 <%@page import="java.util.Properties" %>
 <jsp:include page="Navigation.jsp"/>
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
 <title>Book Your Dream Destination - TouristDestination</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/responsive-framework.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/premium-style.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/animations.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1695,5 +1696,8 @@ body {
         }
     }
     </style>
+
+    <!-- Include Footer -->
+    <jsp:include page="Footer.jsp" />
 </body>
 </html>

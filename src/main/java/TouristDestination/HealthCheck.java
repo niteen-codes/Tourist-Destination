@@ -3,8 +3,6 @@ package TouristDestination;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import jakarta.servlet.ServletException;
@@ -14,120 +12,64 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import TouristDestination.util.DatabaseConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Health Check Servlet
- * Provides application health status and database connectivity check
+ * Provides endpoint to verify application and database connectivity
  */
 @WebServlet("/health")
 public class HealthCheck extends HttpServlet {
     private static final long serialVersionUID = 1L;
+    private static final Logger logger = LoggerFactory.getLogger(HealthCheck.class);
     private DatabaseConfig dbConfig;
     
     @Override
     public void init() throws ServletException {
         super.init();
-        try {
-            dbConfig = DatabaseConfig.getInstance();
-            System.out.println("HealthCheck servlet initialized successfully");
-        } catch (Exception e) {
-            System.err.println("HealthCheck servlet initialization failed: " + e.getMessage());
-            e.printStackTrace();
-            throw new ServletException("Failed to initialize HealthCheck servlet", e);
-        }
+        dbConfig = DatabaseConfig.getInstance();
+        logger.info("HealthCheck servlet initialized");
     }
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         resp.setContentType("application/json");
         resp.setCharacterEncoding("UTF-8");
+        
         PrintWriter out = resp.getWriter();
         
         try {
-            // Test database connectivity
-            boolean dbConnected = testDatabaseConnection();
+            // Check database connectivity
+            boolean dbHealthy = checkDatabaseConnectivity();
             
-            // Test servlet initialization
-            boolean servletInitialized = (dbConfig != null);
-            
-            // Overall health status
-            boolean healthy = dbConnected && servletInitialized;
-            
-            // Build JSON response
-            StringBuilder json = new StringBuilder();
-            json.append("{\n");
-            json.append("  \"status\": \"").append(healthy ? "healthy" : "unhealthy").append("\",\n");
-            json.append("  \"timestamp\": \"").append(new java.util.Date()).append("\",\n");
-            json.append("  \"checks\": {\n");
-            json.append("    \"database\": ").append(dbConnected).append(",\n");
-            json.append("    \"servlet_initialized\": ").append(servletInitialized).append("\n");
-            json.append("  },\n");
-            json.append("  \"application\": \"Tourist Destination\",\n");
-            json.append("  \"version\": \"1.0.0\"\n");
-            json.append("}\n");
-            
-            if (healthy) {
+            if (dbHealthy) {
                 resp.setStatus(HttpServletResponse.SC_OK);
+                out.print("{\"status\": \"healthy\", \"database\": \"connected\"}");
+                logger.info("Health check passed - application is healthy");
             } else {
                 resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+                out.print("{\"status\": \"unhealthy\", \"database\": \"disconnected\"}");
+                logger.warn("Health check failed - database connection issue");
             }
-            
-            out.print(json.toString());
-            System.out.println("Health check completed: " + (healthy ? "HEALTHY" : "UNHEALTHY"));
-            
         } catch (Exception e) {
-            System.err.println("Health check error: " + e.getMessage());
-            e.printStackTrace();
-            
-            resp.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            out.print("{\n");
-            out.print("  \"status\": \"error\",\n");
-            out.print("  \"message\": \"" + e.getMessage() + "\",\n");
-            out.print("  \"timestamp\": \"" + new java.util.Date() + "\"\n");
-            out.print("}\n");
+            resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+            out.print("{\"status\": \"unhealthy\", \"error\": \"" + e.getMessage() + "\"}");
+            logger.error("Health check failed with exception: {}", e.getMessage(), e);
         } finally {
-            out.close();
+            out.flush();
         }
     }
     
-    private boolean testDatabaseConnection() {
-        Connection con = null;
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        
-        try {
-            System.out.println("Testing database connection...");
-            con = dbConfig.getConnection();
-            ps = con.prepareStatement("SELECT 1 as test_value");
-            rs = ps.executeQuery();
-            
-            if (rs.next()) {
-                int testValue = rs.getInt("test_value");
-                System.out.println("Database connection test successful. Test value: " + testValue);
-                return true;
-            } else {
-                System.err.println("Database connection test failed: No result returned");
-                return false;
-            }
-            
+    /**
+     * Check database connectivity
+     */
+    private boolean checkDatabaseConnectivity() {
+        try (Connection connection = dbConfig.getConnection()) {
+            return connection != null && !connection.isClosed();
         } catch (SQLException e) {
-            System.err.println("Database connection test failed: " + e.getMessage());
-            e.printStackTrace();
+            logger.error("Database connectivity check failed: {}", e.getMessage());
             return false;
-        } finally {
-            try {
-                if (rs != null) rs.close();
-                if (ps != null) ps.close();
-                if (con != null) con.close();
-            } catch (SQLException e) {
-                System.err.println("Error closing database resources: " + e.getMessage());
-            }
         }
-    }
-
-    @Override
-    public void destroy() {
-        super.destroy();
-        System.out.println("HealthCheck servlet destroyed");
     }
 }
